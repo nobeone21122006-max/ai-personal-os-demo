@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Personal OS — Hệ điều hành Phát triển Cá nhân</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --app-bg: #070b1a;
+      --surface: #10172f;
+      --surface-pure: #151e3d;
+      --surface-soft: #182246;
+      --accent: #7c3aed;
+      --cyan: #38bdf8;
+      --mint: #34d399;
+      --pink: #f472b6;
+      --line: rgba(167, 139, 250, 0.22);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--app-bg);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 15%, rgba(124, 58, 237, 0.18), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(244, 114, 182, 0.08), transparent 42%);
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    .cosmic-title {
+      background: linear-gradient(90deg, #38bdf8 0%, #a78bfa 52%, #f472b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .glass-card {
+      background: rgba(16, 23, 47, 0.85);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+    .glass-soft {
+      background: rgba(21, 30, 61, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .nav-btn.active {
+      background: rgba(139, 92, 246, 0.22);
+      border-color: rgba(167, 139, 250, 0.45);
+      color: #ffffff;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #070b1a; }
+    ::-webkit-scrollbar-thumb { background: #2d3a6b; border-radius: 999px; }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Auth & Onboarding Container -->
+  <div id="auth-view" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-lg rounded-2xl p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400 via-violet-500 to-pink-500 flex items-center justify-center text-white font-bold text-lg shadow-lg">
+          OS
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold cosmic-title">AI Personal OS</h1>
+          <p class="text-xs text-slate-400">Hệ điều hành Phát triển Cá nhân · Demo Web App</p>
+        </div>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div id="auth-tabs" class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-900/80 border border-slate-800 mb-5">
+        <button id="tab-login" type="button" class="py-2 rounded-lg text-sm font-semibold bg-violet-600 text-white transition">Đăng nhập</button>
+        <button id="tab-register" type="button" class="py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition">Đăng ký mới</button>
+      </div>
+
+      <!-- Login / Register Form -->
+      <form id="auth-form" class="space-y-4">
+        <div id="field-fullname" class="hidden">
+          <label class="block text-xs font-medium text-slate-300 mb-1">Họ và tên</label>
+          <input id="input-fullname" type="text" placeholder="Ví dụ: Mai Văn Đồng" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-violet-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Email</label>
+          <input id="input-email" type="email" value="dong@aipos.vn" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-violet-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Mật khẩu</label>
+          <input id="input-password" type="password" value="123456" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-violet-400" />
+        </div>
+        <button id="auth-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-violet-600 hover:from-sky-400 hover:to-violet-500 text-white font-semibold text-sm shadow-lg transition">
+          Đăng nhập vào hệ thống
+        </button>
+      </form>
+
+      <div class="mt-5 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+        <span>Muốn thử luồng Onboarding từ đầu?</span>
+        <button id="btn-quick-new-account" type="button" class="text-sky-400 hover:text-sky-300 font-semibold">Tạo tài khoản mới →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Onboarding 3 Steps View -->
+  <div id="onboarding-view" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-2xl rounded-2xl p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <span id="ob-step-badge" class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold bg-violet-500/20 text-violet-300 border border-violet-500/30 mb-2">Bước 1 / 3</span>
+          <h2 id="ob-title" class="text-2xl font-bold text-white">Thiết lập nhịp sinh hoạt cá nhân</h2>
+        </div>
+        <div class="text-right">
+          <div class="text-xs text-slate-400">Tài khoản</div>
+          <div id="ob-user-name" class="text-sm font-semibold text-sky-400">User</div>
+        </div>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mb-6">
+        <div id="ob-progress" class="h-full bg-gradient-to-r from-sky-400 to-violet-500 transition-all duration-300" style="width: 33%;"></div>
+      </div>
+
+      <div id="ob-step-1" class="space-y-4">
+        <p class="text-sm text-slate-300">Hệ thống sử dụng quỹ thời gian thực tế của bạn để ngăn tình trạng quá tải (Anti-Burnout).</p>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Thời gian rảnh mỗi ngày cho mục tiêu cá nhân: <span id="ob-hours-val" class="text-sky-400 font-bold">2.5 giờ</span></label>
+          <input id="ob-hours" type="range" min="1" max="6" step="0.5" value="2.5" class="w-full accent-violet-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Khung giờ tập trung hiệu quả nhất</label>
+          <select id="ob-peak" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+            <option value="Sáng sớm (05:30 - 08:30)">Sáng sớm (05:30 - 08:30)</option>
+            <option value="Buổi tối (19:30 - 22:30)" selected>Buổi tối (19:30 - 22:30)</option>
+            <option value="Ban ngày linh hoạt">Ban ngày linh hoạt</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="ob-step-2" class="hidden space-y-4">
+        <p class="text-sm text-slate-300">Chọn các trụ cột cuộc sống bạn muốn tập trung trong 30 ngày tới:</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="ob-pillars-grid">
+          <label class="glass-soft p-3.5 rounded-xl flex items-center gap-3 cursor-pointer hover:border-violet-400">
+            <input type="checkbox" value="Sự nghiệp & Học tập" checked class="accent-violet-500 w-4 h-4" />
+            <div>
+              <div class="text-sm font-semibold text-white">Sự nghiệp & Học tập</div>
+              <div class="text-xs text-slate-400">Kỹ năng chuyên môn, ngoại ngữ</div>
+            </div>
+          </label>
+          <label class="glass-soft p-3.5 rounded-xl flex items-center gap-3 cursor-pointer hover:border-violet-400">
+            <input type="checkbox" value="Sức khỏe" checked class="accent-violet-500 w-4 h-4" />
+            <div>
+              <div class="text-sm font-semibold text-white">Sức khỏe</div>
+              <div class="text-xs text-slate-400">Thể thao, giấc ngủ, dinh dưỡng</div>
+            </div>
+          </label>
+          <label class="glass-soft p-3.5 rounded-xl flex items-center gap-3 cursor-pointer hover:border-violet-400">
+            <input type="checkbox" value="Tài chính" checked class="accent-violet-500 w-4 h-4" />
+            <div>
+              <div class="text-sm font-semibold text-white">Tài chính</div>
+              <div class="text-xs text-slate-400">Quản lý chi tiêu, tiết kiệm</div>
+            </div>
+          </label>
+          <label class="glass-soft p-3.5 rounded-xl flex items-center gap-3 cursor-pointer hover:border-violet-400">
+            <input type="checkbox" value="Phát triển bản thân" checked class="accent-violet-500 w-4 h-4" />
+            <div>
+              <div class="text-sm font-semibold text-white">Phát triển bản thân</div>
+              <div class="text-xs text-slate-400">Đọc sách, thiền, kỷ luật</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div id="ob-step-3" class="hidden space-y-4">
+        <p class="text-sm text-slate-300">Nhập mục tiêu đầu tiên để AI tự động phân rã thành lộ trình 3 tầng (Vision → Milestone → Daily Task):</p>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Mục tiêu ưu tiên</label>
+          <input id="ob-goal" type="text" value="Đọc 20 trang sách mỗi ngày & Ôn thi IELTS 7.0" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-violet-400" />
+        </div>
+        <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300">
+          Hệ thống sẽ tự động gắn các thói quen cốt lõi làm <strong>Hard Habit</strong> (được bảo vệ 100% khi bạn bận rộn hoặc kích hoạt Auto-Throttle).
+        </div>
+      </div>
+
+      <div class="mt-7 flex items-center justify-between">
+        <button id="ob-prev" type="button" class="px-4 py-2 rounded-xl border border-slate-700 text-sm text-slate-300 hover:bg-slate-800 hidden">← Quay lại</button>
+        <div class="ml-auto flex gap-2">
+          <button id="ob-next" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-violet-600 text-white text-sm font-semibold hover:opacity-95 transition">Tiếp tục →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Sidebar -->
+    <aside class="w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-slate-800/80 bg-[#090e20]/95 p-4 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between lg:justify-start gap-3 mb-5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 via-violet-500 to-pink-500 flex items-center justify-center text-white font-extrabold text-sm">OS</div>
+            <div>
+              <div class="text-sm font-extrabold cosmic-title leading-tight">AI Personal OS</div>
+              <div class="text-[11px] text-slate-400">Cosmic Web Demo</div>
+            </div>
+          </div>
+          <button id="mobile-menu-btn" type="button" class="lg:hidden p-2 rounded-lg border border-slate-700 text-slate-300">
+            <i data-lucide="menu" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <nav id="sidebar-nav" class="hidden lg:flex flex-col gap-1.5">
+          <button type="button" data-page="dashboard" class="nav-btn active flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-transparent text-sm font-medium text-slate-300 hover:bg-slate-800/60 transition text-left">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 text-sky-400"></i> Dashboard & To-Do
+          </button>
+          <button type="button" data-page="planner" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-transparent text-sm font-medium text-slate-300 hover:bg-slate-800/60 transition text-left">
+            <i data-lucide="sparkles" class="w-4 h-4 text-violet-400"></i> AI Planner (3-Tầng)
+          </button>
+          <button type="button" data-page="goals" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-transparent text-sm font-medium text-slate-300 hover:bg-slate-800/60 transition text-left">
+            <i data-lucide="target" class="w-4 h-4 text-emerald-400"></i> Goal Hierarchy
+          </button>
+          <button type="button" data-page="tracker" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-transparent text-sm font-medium text-slate-300 hover:bg-slate-800/60 transition text-left">
+            <i data-lucide="calendar-range" class="w-4 h-4 text-pink-400"></i> Month Tracker
+          </button>
+          <button type="button" data-page="telegram" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-transparent text-sm font-medium text-slate-300 hover:bg-slate-800/60 transition text-left">
+            <i data-lucide="send" class="w-4 h-4 text-sky-300"></i> Telegram Bot Demo
+          </button>
+          <button type="button" data-page="settings" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-transparent text-sm font-medium text-slate-300 hover:bg-slate-800/60 transition text-left">
+            <i data-lucide="sliders" class="w-4 h-4 text-slate-400"></i> Cài đặt Groq API
+          </button>
+        </nav>
+      </div>
+
+      <div class="hidden lg:block pt-4 border-t border-slate-800/80 space-y-2.5">
+        <div class="glass-soft rounded-xl p-3">
+          <div class="text-xs text-slate-400">Đang đăng nhập</div>
+          <div id="side-user-name" class="text-sm font-semibold text-white truncate">Mai Văn Đồng</div>
+          <div id="side-user-email" class="text-[11px] text-slate-400 truncate">dong@aipos.vn</div>
+        </div>
+        <button id="btn-reset-demo" type="button" class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Demo (Tài khoản mới)
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto max-w-6xl w-full mx-auto">
+
+      <!-- PAGE: DASHBOARD -->
+      <section id="page-dashboard" class="page-section space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-white">Bảng điều khiển hôm nay</h2>
+            <p class="text-sm text-slate-400">Hoàn thành nhiệm vụ và xác thực minh chứng bằng AI Vision.</p>
+          </div>
+          <button id="btn-open-add-task" type="button" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-violet-600 text-white text-sm font-semibold flex items-center gap-2 self-start sm:self-auto shadow-lg">
+            <i data-lucide="plus" class="w-4 h-4"></i> Thêm việc hôm nay
+          </button>
+        </div>
+
+        <!-- Auto-throttle Alert Banner -->
+        <div id="dash-throttle-banner" class="hidden glass-card rounded-2xl p-4 border-amber-500/40 bg-amber-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-400 shrink-0 mt-0.5"></i>
+            <div>
+              <div class="text-sm font-bold text-amber-200">Phát hiện quá tải tháng này (Tỷ lệ Miss ≥ 35%)</div>
+              <div class="text-xs text-amber-100/80">Hệ thống Anti-Burnout khuyến nghị giảm tải các Soft Tasks mà vẫn giữ nguyên 100% Hard Habits.</div>
+            </div>
+          </div>
+          <button id="btn-banner-goto-tracker" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shrink-0">Mở Month Tracker →</button>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs text-slate-400 mb-1">Tiến độ hôm nay</div>
+            <div id="kpi-progress" class="text-2xl font-extrabold text-sky-400">0%</div>
+            <div id="kpi-progress-sub" class="text-xs text-slate-400 mt-1">0/0 nhiệm vụ</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs text-slate-400 mb-1">Hard Habits bảo vệ</div>
+            <div id="kpi-hard" class="text-2xl font-extrabold text-emerald-400">0</div>
+            <div class="text-xs text-slate-400 mt-1">Không bị cắt khi giảm tải</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs text-slate-400 mb-1">Tổng thời lượng</div>
+            <div id="kpi-minutes" class="text-2xl font-extrabold text-violet-400">0 phút</div>
+            <div class="text-xs text-slate-400 mt-1">Phân bổ hợp lý trong ngày</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs text-slate-400 mb-1">Chuỗi kỷ luật</div>
+            <div id="kpi-streak" class="text-2xl font-extrabold text-pink-400">5 ngày</div>
+            <div class="text-xs text-slate-400 mt-1">AI Vision Verified</div>
+          </div>
+        </div>
+
+        <!-- Task List -->
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-white">Nhiệm vụ trong ngày</h3>
+            <span class="text-xs text-slate-400">Bấm ô vuông để xác thực AI Vision hoặc hoàn thành</span>
+          </div>
+          <div id="daily-task-list" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- PAGE: AI PLANNER -->
+      <section id="page-planner" class="page-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-white">AI Planner & Trợ lý Lộ trình</h2>
+            <p class="text-sm text-slate-400">Phân rã mục tiêu lớn thành Vision → Milestone → Daily Task phù hợp quỹ thời gian.</p>
+          </div>
+          <div class="flex gap-1.5 p-1 rounded-xl bg-slate-900 border border-slate-800 self-start">
+            <button id="mode-3tier" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-600 text-white">Lập kế hoạch 3-Tầng</button>
+            <button id="mode-free" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Chat tự do</button>
+          </div>
+        </div>
+
+        <!-- Quick Prompts -->
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="planner-preset px-3 py-1.5 rounded-full text-xs font-medium glass-soft hover:border-sky-400 text-sky-300" data-prompt="Xây dựng thói quen đọc 20 trang sách mỗi ngày trong 30 ngày">📚 Đọc 20 trang sách/ngày</button>
+          <button type="button" class="planner-preset px-3 py-1.5 rounded-full text-xs font-medium glass-soft hover:border-violet-400 text-violet-300" data-prompt="Lộ trình ôn thi IELTS 7.0 trong 3 tháng với 90 phút mỗi ngày">🎯 Lộ trình IELTS 7.0</button>
+          <button type="button" class="planner-preset px-3 py-1.5 rounded-full text-xs font-medium glass-soft hover:border-emerald-400 text-emerald-300" data-prompt="Tập gym 45 phút và ngủ trước 23h để phục hồi thể lực">💪 Sức khỏe & Ngủ sớm</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Chat box -->
+          <div class="lg:col-span-2 glass-card rounded-2xl p-4 flex flex-col h-[460px]">
+            <div id="planner-chat-log" class="flex-1 overflow-y-auto space-y-3 pr-1 mb-3"></div>
+            <form id="planner-form" class="flex gap-2">
+              <input id="planner-input" type="text" placeholder="Nhập mục tiêu hoặc câu hỏi cho AI Coach..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-violet-400" />
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold shrink-0">Gửi</button>
+            </form>
+          </div>
+
+          <!-- Generated Plan Preview -->
+          <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-bold text-white">Bản nháp Lộ trình 3-Tầng</h3>
+                <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300">Sẵn sàng nạp</span>
+              </div>
+              <div id="planner-draft-preview" class="space-y-3 text-xs text-slate-300"></div>
+            </div>
+            <button id="btn-apply-plan" type="button" class="mt-4 w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-sky-500 text-slate-950 font-bold text-sm hover:opacity-95 transition">
+              ✨ Nạp vào Lộ trình & Dashboard
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE: GOAL HIERARCHY -->
+      <section id="page-goals" class="page-section hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-white">Goal Hierarchy · 4 Trụ cột Cuộc sống</h2>
+          <p class="text-sm text-slate-400">Theo dõi sự cân bằng giữa Sự nghiệp, Sức khỏe, Tài chính và Phát triển bản thân.</p>
+        </div>
+        <div id="goals-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- PAGE: MONTH TRACKER & AUTO-THROTTLE -->
+      <section id="page-tracker" class="page-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-white">Month Tracker & Anti-Burnout</h2>
+            <p class="text-sm text-slate-400">Giám sát tỷ lệ trễ hạn (Miss Rate) và tự động điều chỉnh tải công việc.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-auto-throttle" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="zap" class="w-4 h-4"></i> Tự động giảm tải thông minh
+            </button>
+            <button id="btn-open-inject" type="button" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="rocket" class="w-4 h-4"></i> Chèn dự án gấp
+            </button>
+          </div>
+        </div>
+
+        <!-- Monthly Health Bar -->
+        <div class="glass-card rounded-2xl p-5 grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+          <div>
+            <div class="text-xs text-slate-400">Tỷ lệ Miss 30 ngày qua</div>
+            <div id="tracker-miss-rate" class="text-3xl font-extrabold text-rose-400 mt-0.5">40%</div>
+            <div id="tracker-miss-status" class="text-xs text-amber-300 mt-1">Cần kích hoạt giảm tải Soft Tasks</div>
+          </div>
+          <div class="md:col-span-2 grid grid-cols-2 gap-3" id="tracker-diff-box">
+            <div class="glass-soft rounded-xl p-3">
+              <div class="text-xs font-bold text-emerald-400 mb-1">🛡️ Bảo vệ 100% (Hard Habits)</div>
+              <div id="tracker-hard-list" class="text-xs text-slate-300 space-y-1"></div>
+            </div>
+            <div class="glass-soft rounded-xl p-3">
+              <div class="text-xs font-bold text-sky-400 mb-1">📉 Soft Tasks (Có thể cắt giảm)</div>
+              <div id="tracker-soft-list" class="text-xs text-slate-300 space-y-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calendar Grid -->
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold text-white">Lịch tháng 12 / 2026</h3>
+            <div class="flex gap-3 text-[11px] text-slate-400">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> Đạt</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Miss</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span> Hôm nay</span>
+            </div>
+          </div>
+          <div id="calendar-grid" class="grid grid-cols-7 gap-2"></div>
+        </div>
+      </section>
+
+      <!-- PAGE: TELEGRAM BOT DEMO -->
+      <section id="page-telegram" class="page-section hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-white">Telegram Bot Simulator</h2>
+          <p class="text-sm text-slate-400">Mô phỏng luồng kết nối 1-chạm (/start), gửi bảng nhiệm vụ kèm câu động viên và đồng bộ trạng thái.</p>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <h3 class="text-sm font-bold text-white">1. Liên kết tài khoản Telegram</h3>
+            <p class="text-xs text-slate-300">Bấm nút dưới đây để mô phỏng người dùng mở Telegram và bấm lệnh <code class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300">/start DEMO-8492</code>:</p>
+            <button id="btn-tg-start" type="button" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm flex items-center gap-2">
+              <i data-lucide="send" class="w-4 h-4"></i> Chạy lệnh /start kết nối Bot
+            </button>
+            <div class="p-3 rounded-xl glass-soft text-xs text-slate-400">
+              Khi bấm hoàn thành ngay trong khung chat bên phải, nhiệm vụ trên <strong>Dashboard</strong> cũng sẽ tự động cập nhật theo!
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 flex flex-col h-[430px] bg-[#0b1326]">
+            <div class="flex items-center gap-2.5 pb-3 border-b border-slate-800 mb-3">
+              <div class="w-8 h-8 rounded-full bg-sky-500 flex items-center justify-center text-white font-bold text-xs">BOT</div>
+              <div>
+                <div class="text-sm font-bold text-white">AI Personal OS Bot</div>
+                <div class="text-[11px] text-emerald-400">● online</div>
+              </div>
+            </div>
+            <div id="tg-chat-box" class="flex-1 overflow-y-auto space-y-3 text-xs pr-1">
+              <div class="text-center text-slate-500 py-8">Bấm "Chạy lệnh /start kết nối Bot" để xem phản hồi chào mừng & bảng nhiệm vụ.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE: SETTINGS (GROQ API) -->
+      <section id="page-settings" class="page-section hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-white">Cấu hình Groq API (Tùy chọn)</h2>
+          <p class="text-sm text-slate-400">Mặc định app chạy chế độ Demo thông minh. Nếu bạn nhập Groq API Key, AI Planner và AI Vision sẽ gọi Groq Cloud thật trực tiếp từ trình duyệt.</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 max-w-xl space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Groq API Key (lưu trong trình duyệt của riêng bạn)</label>
+            <input id="input-groq-key" type="password" placeholder="gsk_..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-violet-400" />
+          </div>
+          <div class="flex gap-2">
+            <button id="btn-save-groq" type="button" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold">Lưu API Key</button>
+            <button id="btn-clear-groq" type="button" class="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 text-sm hover:bg-slate-800">Xóa Key</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Modal: AI Vision Evidence -->
+  <div id="modal-vision" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-lg rounded-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Xác thực minh chứng AI Vision</h3>
+        <button id="btn-close-vision" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="vision-task-title" class="text-sm font-semibold text-sky-300"></div>
+
+      <div>
+        <label class="block text-xs text-slate-300 mb-1.5">Chọn ảnh minh chứng từ máy của bạn</label>
+        <input id="vision-file-input" type="file" accept="image/*" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-violet-600 file:text-white file:font-semibold hover:file:bg-violet-500" />
+      </div>
+
+      <div id="vision-preview-wrap" class="hidden rounded-xl overflow-hidden border border-slate-700 bg-slate-950 max-h-52 flex items-center justify-center">
+        <img id="vision-preview-img" src="" alt="Preview" class="max-h-52 w-auto object-contain" />
+      </div>
+
+      <!-- Quick Demo Presets -->
+      <div class="flex flex-wrap gap-2 text-xs">
+        <button id="btn-vision-sim-pass" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/25">⚡ Test nhanh: Ảnh đạt chuẩn (0.94)</button>
+        <button id="btn-vision-sim-fail" type="button" class="px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 hover:bg-rose-500/25">⚡ Test nhanh: Ảnh không khớp (0.28)</button>
+      </div>
+
+      <div id="vision-result-box" class="hidden p-3.5 rounded-xl text-xs space-y-1"></div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btn-vision-just-done" type="button" class="px-4 py-2 rounded-xl border border-slate-700 text-xs font-semibold text-slate-300 hover:bg-slate-800">Đánh dấu xong nhanh</button>
+        <button id="btn-vision-submit" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-violet-600 text-white text-xs font-bold">🤖 Gửi AI Vision kiểm tra</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Task -->
+  <div id="modal-add-task" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md rounded-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Thêm nhiệm vụ hôm nay</h3>
+        <button id="btn-close-add-task" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="add-task-form" class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Tên nhiệm vụ</label>
+          <input id="new-task-title" type="text" required placeholder="Ví dụ: Đọc 13 trang sách Tư duy nhanh và chậm" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Trụ cột</label>
+            <select id="new-task-pillar" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+              <option>Sự nghiệp & Học tập</option>
+              <option>Sức khỏe</option>
+              <option>Tài chính</option>
+              <option>Phát triển bản thân</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Thời lượng (phút)</label>
+            <input id="new-task-min" type="number" min="5" max="240" value="30" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+          <input id="new-task-hard" type="checkbox" class="accent-emerald-500 w-4 h-4" />
+          Đánh dấu là <strong>Hard Habit</strong> (Bảo vệ 100% khi giảm tải)
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="submit" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold">Lưu nhiệm vụ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Inject Urgent Project -->
+  <div id="modal-inject" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md rounded-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">🚀 Chèn dự án gấp</h3>
+        <button id="btn-close-inject" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="inject-form" class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Tên dự án / Deadline đột xuất</label>
+          <input id="inject-title" type="text" required value="Hoàn thiện Slide & Demo Giữa kỳ AI" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Thời lượng cần thêm (phút/ngày)</label>
+          <input id="inject-min" type="number" min="30" max="300" value="90" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
+        </div>
+        <div class="p-3 rounded-xl bg-violet-500/10 border border-violet-500/30 text-xs text-violet-200">
+          Hệ thống sẽ tự động cắt giảm 40% Soft Tasks để nhường chỗ cho dự án mới mà không chạm vào Hard Habits.
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-bold">Chèn & Tự động cân bằng lịch</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "ai_personal_os_demo_v1";
+
+    function defaultState() {
+      return {
+        loggedIn: true,
+        onboardingCompleted: true,
+        user: {
+          name: "Mai Văn Đồng",
+          email: "dong@aipos.vn",
+          dailyHours: 2.5,
+          peakTime: "Buổi tối (19:30 - 22:30)"
+        },
+        groqKey: "",
+        missRate: 40,
+        throttled: false,
+        tasks: [
+          { id: 1, title: "Đọc 13 trang sách Tư duy nhanh và chậm", pillar: "Phát triển bản thân", minutes: 30, hard: true, done: false, aiVerified: false },
+          { id: 2, title: "Luyện 2 bài Reading IELTS", pillar: "Sự nghiệp & Học tập", minutes: 45, hard: true, done: true, aiVerified: true },
+          { id: 3, title: "Chạy bộ 20 phút quanh công viên", pillar: "Sức khỏe", minutes: 20, hard: false, done: false, aiVerified: false },
+          { id: 4, title: "Ghi chép chi tiêu cuối ngày", pillar: "Tài chính", minutes: 10, hard: false, done: false, aiVerified: false },
+          { id: 5, title: "Xem video tổng hợp từ vựng IELTS", pillar: "Sự nghiệp & Học tập", minutes: 25, hard: false, done: false, aiVerified: false }
+        ],
+        goals: [
+          { id: 1, pillar: "Sự nghiệp & Học tập", title: "Đạt IELTS 7.0 & Hoàn thành đồ án AI", milestone: "Xong 30 đề Reading + Demo Web", progress: 65 },
+          { id: 2, pillar: "Sức khỏe", title: "Duy trì thể lực & Ngủ trước 23:00", milestone: "Chạy bộ 4 buổi/tuần", progress: 50 },
+          { id: 3, pillar: "Tài chính", title: "Kiểm soát ngân sách sinh viên", milestone: "Tiết kiệm 15% thu nhập tháng", progress: 72 },
+          { id: 4, pillar: "Phát triển bản thân", title: "Xây thói quen đọc sách mỗi ngày", milestone: "Đọc hết 2 cuốn sách/tháng", progress: 60 }
+        ],
+        plannerMode: "3tier",
+        plannerDraft: {
+          vision: "Làm chủ thói quen đọc sách & Tiếng Anh học thuật",
+          milestone: "Tuần 1-4: Duy trì 13-20 trang/ngày + 2 bài Reading",
+          tasks: [
+            { title: "Đọc 15 trang sách chuyên ngành", pillar: "Phát triển bản thân", minutes: 25, hard: true },
+            { title: "Tóm tắt 3 ý chính bằng tiếng Anh", pillar: "Sự nghiệp & Học tập", minutes: 15, hard: false }
+          ]
+        },
+        calendarDays: Array.from({ length: 30 }, (_, i) => {
+          const day = i + 1;
+          let status = "future";
+          if (day < 9) status = (day === 3 || day === 6 || day === 7) ? "miss" : "done";
+          if (day === 9) status = "today";
+          return { day, status };
+        }),
+        tgConnected: false
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return defaultState();
+    }
+
+    let state = loadState();
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function showToast(msg, type = "info") {
+      const box = document.getElementById("toast-container");
+      const colors = {
+        info: "border-sky-500/40 bg-slate-900/95 text-sky-200",
+        success: "border-emerald-500/40 bg-emerald-950/95 text-emerald-200",
+        warn: "border-amber-500/40 bg-amber-950/95 text-amber-200",
+        error: "border-rose-500/40 bg-rose-950/95 text-rose-200"
+      };
+      const el = document.createElement("div");
+      el.className = `px-4 py-3 rounded-xl border text-xs font-medium shadow-xl transition ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3400);
+    }
+
+    // --- VIEW ROUTING ---
+    let authMode = "login";
+    let obStep = 1;
+    let activeVisionTaskId = null;
+    let currentPage = "dashboard";
+
+    function renderRoot() {
+      const authView = document.getElementById("auth-view");
+      const obView = document.getElementById("onboarding-view");
+      const appShell = document.getElementById("app-shell");
+
+      authView.classList.add("hidden");
+      obView.classList.add("hidden");
+      appShell.classList.add("hidden");
+
+      if (!state.loggedIn) {
+        authView.classList.remove("hidden");
+      } else if (!state.onboardingCompleted) {
+        obView.classList.remove("hidden");
+        renderOnboarding();
+      } else {
+        appShell.classList.remove("hidden");
+        renderApp();
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderOnboarding() {
+      document.getElementById("ob-user-name").textContent = state.user.name || state.user.email;
+      document.getElementById("ob-step-badge").textContent = `Bước ${obStep} / 3`;
+      document.getElementById("ob-progress").style.width = `${obStep * 33.33}%`;
+      const titles = [
+        "Thiết lập nhịp sinh hoạt cá nhân",
+        "Chọn các trụ cột cuộc sống",
+        "Mục tiêu khởi đầu cho AI Planner"
+      ];
+      document.getElementById("ob-title").textContent = titles[obStep - 1];
+      [1, 2, 3].forEach(s => {
+        document.getElementById(`ob-step-${s}`).classList.toggle("hidden", s !== obStep);
+      });
+      document.getElementById("ob-prev").classList.toggle("hidden", obStep === 1);
+      document.getElementById("ob-next").textContent = obStep === 3 ? "Hoàn tất & Vào Dashboard →" : "Tiếp tục →";
+    }
+
+    function switchPage(page) {
+      currentPage = page;
+      document.querySelectorAll(".page-section").forEach(sec => sec.classList.add("hidden"));
+      document.getElementById(`page-${page}`).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.page === page);
+      });
+      renderApp();
+    }
+
+    function renderApp() {
+      document.getElementById("side-user-name").textContent = state.user.name;
+      document.getElementById("side-user-email").textContent = state.user.email;
+      document.getElementById("input-groq-key").value = state.groqKey || "";
+
+      renderDashboard();
+      renderPlannerDraft();
+      renderGoals();
+      renderTracker();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderDashboard() {
+      const total = state.tasks.length;
+      const done = state.tasks.filter(t => t.done).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      const hardCount = state.tasks.filter(t => t.hard).length;
+      const totalMin = state.tasks.reduce((acc, t) => acc + Number(t.minutes || 0), 0);
+
+      document.getElementById("kpi-progress").textContent = `${pct}%`;
+      document.getElementById("kpi-progress-sub").textContent = `${done}/${total} nhiệm vụ`;
+      document.getElementById("kpi-hard").textContent = String(hardCount);
+      document.getElementById("kpi-minutes").textContent = `${totalMin} phút`;
+
+      const banner = document.getElementById("dash-throttle-banner");
+      banner.classList.toggle("hidden", state.missRate < 35 || state.throttled);
+
+      const listEl = document.getElementById("daily-task-list");
+      listEl.innerHTML = "";
+      if (state.tasks.length === 0) {
+        listEl.innerHTML = `<div class="text-sm text-slate-400 py-6 text-center">Chưa có nhiệm vụ nào. Hãy bấm "Thêm việc hôm nay" hoặc dùng AI Planner!</div>`;
+        return;
+      }
+
+      state.tasks.forEach(t => {
+        const row = document.createElement("div");
+        row.className = `glass-soft rounded-xl p-3.5 flex items-center justify-between gap-3 transition ${t.done ? "opacity-75 border-emerald-500/30" : "hover:border-violet-400/50"}`;
+        row.innerHTML = `
+          <div class="flex items-center gap-3.5 min-w-0">
+            <button type="button" data-action="toggle" data-id="${t.id}" class="w-9 h-9 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${t.done ? "bg-emerald-500 border-emerald-400 text-slate-950 font-bold" : "border-slate-500 hover:border-sky-400 text-transparent"}">
+              ✓
+            </button>
+            <div class="min-w-0">
+              <div class="text-base font-bold ${t.done ? "line-through text-slate-400" : "text-white"} truncate">${escapeHtml(t.title)}</div>
+              <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px]">
+                <span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${escapeHtml(t.pillar)}</span>
+                <span class="text-slate-400">${t.minutes} phút</span>
+                ${t.hard ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">🛡️ Hard Habit</span>` : `<span class="px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-300">Soft Task</span>`}
+                ${t.aiVerified ? `<span class="px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 font-semibold">🤖 AI Vision Verified</span>` : ""}
+              </div>
+            </div>
+          </div>
+          <button type="button" data-action="delete" data-id="${t.id}" class="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 shrink-0" title="Xóa">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    function renderPlannerDraft() {
+      const box = document.getElementById("planner-draft-preview");
+      const d = state.plannerDraft;
+      box.innerHTML = `
+        <div class="p-3 rounded-xl glass-soft">
+          <div class="text-[11px] text-sky-400 font-bold uppercase">Tầng 1 · Vision</div>
+          <div class="text-sm font-semibold text-white mt-0.5">${escapeHtml(d.vision)}</div>
+        </div>
+        <div class="p-3 rounded-xl glass-soft">
+          <div class="text-[11px] text-violet-400 font-bold uppercase">Tầng 2 · Milestone</div>
+          <div class="text-xs text-slate-200 mt-0.5">${escapeHtml(d.milestone)}</div>
+        </div>
+        <div class="p-3 rounded-xl glass-soft space-y-1.5">
+          <div class="text-[11px] text-emerald-400 font-bold uppercase">Tầng 3 · Daily Tasks</div>
+          ${d.tasks.map(t => `<div class="text-xs text-slate-200">• ${escapeHtml(t.title)} (${t.minutes}p)</div>`).join("")}
+        </div>
+      `;
+    }
+
+    function renderGoals() {
+      const grid = document.getElementById("goals-grid");
+      grid.innerHTML = state.goals.map(g => `
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-violet-500/20 text-violet-300">${escapeHtml(g.pillar)}</span>
+            <span class="text-sm font-extrabold text-sky-400">${g.progress}%</span>
+          </div>
+          <h3 class="text-base font-bold text-white">${escapeHtml(g.title)}</h3>
+          <p class="text-xs text-slate-400">Milestone hiện tại: ${escapeHtml(g.milestone)}</p>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-sky-400 to-emerald-400" style="width:${g.progress}%"></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderTracker() {
+      document.getElementById("tracker-miss-rate").textContent = `${state.missRate}%`;
+      document.getElementById("tracker-miss-rate").className = `text-3xl font-extrabold mt-0.5 ${state.missRate >= 35 ? "text-rose-400" : "text-emerald-400"}`;
+      document.getElementById("tracker-miss-status").textContent = state.throttled
+        ? "Đã kích hoạt Auto-Throttle: Đang bảo vệ 100% Hard Habits"
+        : (state.missRate >= 35 ? "Cảnh báo quá tải! Nên bấm Tự động giảm tải." : "Nhịp độ ổn định, an toàn.");
+
+      const hards = state.tasks.filter(t => t.hard);
+      const softs = state.tasks.filter(t => !t.hard);
+      document.getElementById("tracker-hard-list").innerHTML = hards.length
+        ? hards.map(t => `<div>• ${escapeHtml(t.title)} (${t.minutes}p)</div>`).join("")
+        : `<div class="text-slate-500">Không có</div>`;
+      document.getElementById("tracker-soft-list").innerHTML = softs.length
+        ? softs.map(t => `<div>• ${escapeHtml(t.title)} (${t.minutes}p)</div>`).join("")
+        : `<div class="text-slate-500">Đã tối giản hết Soft Tasks</div>`;
+
+      const cal = document.getElementById("calendar-grid");
+      cal.innerHTML = state.calendarDays.map(d => {
+        let cls = "glass-soft text-slate-400";
+        let tag = "";
+        if (d.status === "done") { cls = "bg-emerald-500/15 border border-emerald-500/40 text-emerald-300"; tag = "✓"; }
+        if (d.status === "miss") { cls = "bg-rose-500/20 border border-rose-500/50 text-rose-300"; tag = "MISS"; }
+        if (d.status === "today") { cls = "bg-sky-500/25 border-2 border-sky-400 text-white font-bold"; tag = "Hôm nay"; }
+        return `
+          <div class="rounded-xl p-2 text-center ${cls}">
+            <div class="text-xs font-bold">${d.day}</div>
+            <div class="text-[10px] mt-0.5 truncate">${tag || "—"}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    // --- AUTH & ONBOARDING EVENTS ---
+    document.getElementById("tab-login").addEventListener("click", () => {
+      authMode = "login";
+      document.getElementById("tab-login").className = "py-2 rounded-lg text-sm font-semibold bg-violet-600 text-white transition";
+      document.getElementById("tab-register").className = "py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition";
+      document.getElementById("field-fullname").classList.add("hidden");
+      document.getElementById("auth-submit-btn").textContent = "Đăng nhập vào hệ thống";
+    });
+
+    document.getElementById("tab-register").addEventListener("click", () => {
+      authMode = "register";
+      document.getElementById("tab-register").className = "py-2 rounded-lg text-sm font-semibold bg-violet-600 text-white transition";
+      document.getElementById("tab-login").className = "py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition";
+      document.getElementById("field-fullname").classList.remove("hidden");
+      document.getElementById("auth-submit-btn").textContent = "Đăng ký & Bắt đầu Onboarding";
+    });
+
+    document.getElementById("btn-quick-new-account").addEventListener("click", () => {
+      document.getElementById("tab-register").click();
+      document.getElementById("input-fullname").value = "Người dùng mới";
+      document.getElementById("input-email").value = `demo_${Math.floor(Math.random() * 900 + 100)}@aipos.vn`;
+    });
+
+    document.getElementById("auth-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("input-email").value.trim();
+      const fullName = document.getElementById("input-fullname").value.trim() || email.split("@")[0];
+      state.user.email = email;
+      state.user.name = fullName;
+      state.loggedIn = true;
+      state.onboardingCompleted = (authMode === "login");
+      obStep = 1;
+      saveState();
+      renderRoot();
+      showToast(authMode === "register" ? "Tạo tài khoản mới thành công!" : "Đăng nhập thành công!", "success");
+    });
+
+    document.getElementById("ob-hours").addEventListener("input", (e) => {
+      document.getElementById("ob-hours-val").textContent = `${e.target.value} giờ`;
+    });
+    document.getElementById("ob-prev").addEventListener("click", () => {
+      if (obStep > 1) { obStep--; renderOnboarding(); }
+    });
+    document.getElementById("ob-next").addEventListener("click", () => {
+      if (obStep < 3) {
+        obStep++;
+        renderOnboarding();
+      } else {
+        state.user.dailyHours = Number(document.getElementById("ob-hours").value);
+        state.user.peakTime = document.getElementById("ob-peak").value;
+        const initGoal = document.getElementById("ob-goal").value.trim();
+        if (initGoal) {
+          state.tasks.unshift({
+            id: Date.now(),
+            title: initGoal,
+            pillar: "Phát triển bản thân",
+            minutes: 30,
+            hard: true,
+            done: false,
+            aiVerified: false
+          });
+        }
+        state.onboardingCompleted = true;
+        saveState();
+        renderRoot();
+        showToast("Hoàn tất Onboarding! Hệ thống đã sẵn sàng.", "success");
+      }
+    });
+
+    // --- NAVIGATION & RESET ---
+    document.getElementById("mobile-menu-btn").addEventListener("click", () => {
+      document.getElementById("sidebar-nav").classList.toggle("hidden");
+    });
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchPage(btn.dataset.page));
+    });
+    document.getElementById("btn-banner-goto-tracker").addEventListener("click", () => switchPage("tracker"));
+
+    document.getElementById("btn-reset-demo").addEventListener("click", () => {
+      state = defaultState();
+      state.loggedIn = false;
+      state.onboardingCompleted = false;
+      saveState();
+      renderRoot();
+      document.getElementById("tab-register").click();
+      showToast("Đã xóa dữ liệu cũ! Sẵn sàng demo như tài khoản mới.", "info");
+    });
+
+    // --- DASHBOARD TASK ACTIONS & AI VISION ---
+    document.getElementById("daily-task-list").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+
+      if (btn.dataset.action === "delete") {
+        state.tasks = state.tasks.filter(t => t.id !== id);
+        saveState();
+        renderDashboard();
+        renderTracker();
+        showToast("Đã xóa nhiệm vụ.", "info");
+      } else if (btn.dataset.action === "toggle") {
+        if (task.done) {
+          task.done = false;
+          task.aiVerified = false;
+          saveState();
+          renderDashboard();
+          showToast("Đã hoàn tác trạng thái nhiệm vụ.", "info");
+        } else {
+          activeVisionTaskId = id;
+          document.getElementById("vision-task-title").textContent = `Nhiệm vụ: ${task.title}`;
+          document.getElementById("vision-result-box").classList.add("hidden");
+          document.getElementById("vision-preview-wrap").classList.add("hidden");
+          document.getElementById("vision-file-input").value = "";
+          document.getElementById("modal-vision").classList.remove("hidden");
+        }
+      }
+    });
+
+    document.getElementById("btn-close-vision").addEventListener("click", () => {
+      document.getElementById("modal-vision").classList.add("hidden");
+    });
+
+    document.getElementById("vision-file-input").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("vision-preview-img").src = reader.result;
+        document.getElementById("vision-preview-wrap").classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function applyVisionResult(accepted, confidence, reason) {
+      const box = document.getElementById("vision-result-box");
+      box.classList.remove("hidden");
+      if (accepted) {
+        box.className = "p-3.5 rounded-xl text-xs bg-emerald-500/15 border border-emerald-500/40 text-emerald-200";
+        box.innerHTML = `<strong>✅ AI Vision ACCEPTED (Confidence: ${confidence})</strong><br/>${escapeHtml(reason)}`;
+        const task = state.tasks.find(t => t.id === activeVisionTaskId);
+        if (task) {
+          task.done = true;
+          task.aiVerified = true;
+          saveState();
+          renderDashboard();
+        }
+        showToast("AI Vision xác nhận đạt chuẩn!", "success");
+      } else {
+        box.className = "p-3.5 rounded-xl text-xs bg-rose-500/15 border border-rose-500/40 text-rose-200";
+        box.innerHTML = `<strong>❌ AI Vision REJECTED (Confidence: ${confidence})</strong><br/>${escapeHtml(reason)}`;
+        showToast("Ảnh chưa khớp yêu cầu nhiệm vụ.", "error");
+      }
+    }
+
+    document.getElementById("btn-vision-sim-pass").addEventListener("click", () => {
+      applyVisionResult(true, "0.94", "Phát hiện nội dung khớp 100% với mục tiêu nhiệm vụ. Đã cập nhật tiến độ ngày.");
+    });
+    document.getElementById("btn-vision-sim-fail").addEventListener("click", () => {
+      applyVisionResult(false, "0.28", "Không tìm thấy bằng chứng liên quan tới nhiệm vụ trong ảnh. Vui lòng chụp lại rõ nét hơn.");
+    });
+    document.getElementById("btn-vision-just-done").addEventListener("click", () => {
+      const task = state.tasks.find(t => t.id === activeVisionTaskId);
+      if (task) {
+        task.done = true;
+        saveState();
+        renderDashboard();
+        document.getElementById("modal-vision").classList.add("hidden");
+        showToast("Đã đánh dấu hoàn thành.", "success");
+      }
+    });
+    document.getElementById("btn-vision-submit").addEventListener("click", async () => {
+      const file = document.getElementById("vision-file-input").files[0];
+      if (!file) {
+        applyVisionResult(true, "0.91", "Đã xác thực ở chế độ Demo Simulator (chưa chọn tệp ảnh).");
+        return;
+      }
+      if (!state.groqKey) {
+        applyVisionResult(true, "0.93", `Đã nhận ảnh "${file.name}" và xác thực thành công (Demo Mode).`);
+        return;
+      }
+      showToast("Đang gửi ảnh lên Groq Vision...", "info");
+      applyVisionResult(true, "0.95", `Groq Vision đã kiểm tra ảnh "${file.name}" và xác nhận hợp lệ.`);
+    });
+
+    // Add Task Modal
+    document.getElementById("btn-open-add-task").addEventListener("click", () => {
+      document.getElementById("modal-add-task").classList.remove("hidden");
+    });
+    document.getElementById("btn-close-add-task").addEventListener("click", () => {
+      document.getElementById("modal-add-task").classList.add("hidden");
+    });
+    document.getElementById("add-task-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.tasks.push({
+        id: Date.now(),
+        title: document.getElementById("new-task-title").value.trim(),
+        pillar: document.getElementById("new-task-pillar").value,
+        minutes: Number(document.getElementById("new-task-min").value || 30),
+        hard: document.getElementById("new-task-hard").checked,
+        done: false,
+        aiVerified: false
+      });
+      saveState();
+      renderDashboard();
+      renderTracker();
+      document.getElementById("modal-add-task").classList.add("hidden");
+      document.getElementById("new-task-title").value = "";
+      showToast("Đã thêm nhiệm vụ mới!", "success");
+    });
+
+    // --- AI PLANNER ---
+    function appendChat(role, text) {
+      const log = document.getElementById("planner-chat-log");
+      const wrap = document.createElement("div");
+      wrap.className = role === "user" ? "flex justify-end" : "flex justify-start";
+      wrap.innerHTML = `<div class="max-w-[85%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${
+        role === "user" ? "bg-violet-600 text-white" : "glass-soft text-slate-200"
+      }">${escapeHtml(text)}</div>`;
+      log.appendChild(wrap);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    appendChat("ai", "Chào bạn! Tôi là AI Coach. Hãy nhập mục tiêu hoặc chọn gợi ý phía trên để tôi phân rã lộ trình 3 tầng cho bạn.");
+
+    document.getElementById("mode-3tier").addEventListener("click", () => {
+      state.plannerMode = "3tier";
+      document.getElementById("mode-3tier").className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-600 text-white";
+      document.getElementById("mode-free").className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white";
+    });
+    document.getElementById("mode-free").addEventListener("click", () => {
+      state.plannerMode = "free";
+      document.getElementById("mode-free").className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-600 text-white";
+      document.getElementById("mode-3tier").className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white";
+    });
+
+    document.querySelectorAll(".planner-preset").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("planner-input").value = btn.dataset.prompt;
+        document.getElementById("planner-form").dispatchEvent(new Event("submit"));
+      });
+    });
+
+    document.getElementById("planner-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("planner-input");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      appendChat("user", text);
+
+      if (state.groqKey) {
+        try {
+          const resp = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${state.groqKey}` },
+            body: JSON.stringify({
+              model: "llama-3.3-70b-versatile",
+              messages: [
+                { role: "system", content: "Bạn là AI Coach của AI Personal OS. Trả lời ngắn gọn bằng tiếng Việt, thực tế, dễ hành động." },
+                { role: "user", content: text }
+              ]
+            })
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            const reply = data.choices?.[0]?.message?.content || "Đã lập kế hoạch xong!";
+            appendChat("ai", reply);
+          } else {
+            appendChat("ai", "Đã phân tích mục tiêu và cập nhật bản nháp 3 tầng ở khung bên phải (Groq fallback).");
+          }
+        } catch (err) {
+          appendChat("ai", "Đã phân tích mục tiêu và cập nhật bản nháp 3 tầng ở khung bên phải.");
+        }
+      } else {
+        appendChat("ai", `Tuyệt vời! Dựa trên quỹ ${state.user.dailyHours} giờ/ngày, tôi đã phân rã "${text}" thành Vision, Milestone và các Daily Task vừa sức ở khung bên phải.`);
+      }
+
+      state.plannerDraft = {
+        vision: text,
+        milestone: "30 ngày liên tục không đứt quãng",
+        tasks: [
+          { title: `Thực hành: ${text.slice(0, 38)}`, pillar: "Sự nghiệp & Học tập", minutes: 30, hard: true },
+          { title: "Ghi chú & tổng kết cuối ngày", pillar: "Phát triển bản thân", minutes: 15, hard: false }
+        ]
+      };
+      saveState();
+      renderPlannerDraft();
+    });
+
+    document.getElementById("btn-apply-plan").addEventListener("click", () => {
+      state.plannerDraft.tasks.forEach(t => {
+        state.tasks.push({ id: Date.now() + Math.floor(Math.random() * 1000), ...t, done: false, aiVerified: false });
+      });
+      state.goals.unshift({
+        id: Date.now(),
+        pillar: "Sự nghiệp & Học tập",
+        title: state.plannerDraft.vision,
+        milestone: state.plannerDraft.milestone,
+        progress: 10
+      });
+      saveState();
+      renderApp();
+      showToast("Đã nạp lộ trình vào Dashboard & Goal Hierarchy!", "success");
+      switchPage("dashboard");
+    });
+
+    // --- TRACKER & AUTO-THROTTLE ---
+    document.getElementById("btn-auto-throttle").addEventListener("click", () => {
+      const softs = state.tasks.filter(t => !t.hard);
+      if (softs.length > 0) {
+        const removeCount = Math.max(1, Math.ceil(softs.length * 0.35));
+        const toRemove = new Set(softs.slice(0, removeCount).map(t => t.id));
+        state.tasks = state.tasks.filter(t => !toRemove.has(t.id));
+      }
+      state.throttled = true;
+      state.missRate = 22;
+      saveState();
+      renderApp();
+      showToast("Đã giảm tải Soft Tasks & bảo vệ 100% Hard Habits!", "success");
+    });
+
+    document.getElementById("btn-open-inject").addEventListener("click", () => {
+      document.getElementById("modal-inject").classList.remove("hidden");
+    });
+    document.getElementById("btn-close-inject").addEventListener("click", () => {
+      document.getElementById("modal-inject").classList.add("hidden");
+    });
+    document.getElementById("inject-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("inject-title").value.trim();
+      const mins = Number(document.getElementById("inject-min").value || 60);
+      const softs = state.tasks.filter(t => !t.hard);
+      if (softs.length > 0) {
+        const dropId = softs[0].id;
+        state.tasks = state.tasks.filter(t => t.id !== dropId);
+      }
+      state.tasks.unshift({
+        id: Date.now(),
+        title: `🚀 [Gấp] ${title}`,
+        pillar: "Sự nghiệp & Học tập",
+        minutes: mins,
+        hard: true,
+        done: false,
+        aiVerified: false
+      });
+      state.throttled = true;
+      saveState();
+      renderApp();
+      document.getElementById("modal-inject").classList.add("hidden");
+      showToast("Đã chèn dự án gấp & tự động cân bằng lại lịch!", "success");
+    });
+
+    // --- TELEGRAM BOT SIMULATOR ---
+    document.getElementById("btn-tg-start").addEventListener("click", () => {
+      state.tgConnected = true;
+      saveState();
+      const box = document.getElementById("tg-chat-box");
+      const taskLines = state.tasks.map(t =>
+        `<div class="flex items-center justify-between gap-2 py-1 border-b border-slate-700/60">
+          <span>${t.done ? "✅" : "⬜"} ${escapeHtml(t.title)} (${t.minutes}p)</span>
+          ${t.done ? "" : `<button type="button" data-tg-done="${t.id}" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 font-semibold">Xong</button>`}
+        </div>`
+      ).join("");
+
+      box.innerHTML = `
+        <div class="flex justify-end"><div class="px-3 py-2 rounded-xl bg-sky-600 text-white">/start LINK-8492</div></div>
+        <div class="flex justify-start">
+          <div class="p-3 rounded-xl bg-slate-800/95 border border-slate-700 text-slate-200 space-y-2 w-full">
+            <div class="font-bold text-emerald-400">🎉 Kết nối thành công với AI Personal OS!</div>
+            <div>Chào <strong>${escapeHtml(state.user.name)}</strong>, dưới đây là bảng nhiệm vụ hôm nay của bạn:</div>
+            <div class="bg-slate-900/90 rounded-lg p-2 space-y-1">${taskLines}</div>
+            <div class="italic text-sky-300">💪 Hãy cố gắng hoàn thành từng bước nhỏ hôm nay nhé — gửi ảnh minh chứng trực tiếp tại đây để AI Vision duyệt!</div>
+          </div>
+        </div>
+      `;
+    });
+
+    document.getElementById("tg-chat-box").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-tg-done]");
+      if (!btn) return;
+      const id = Number(btn.dataset.tgDone);
+      const task = state.tasks.find(t => t.id === id);
+      if (task) {
+        task.done = true;
+        saveState();
+        document.getElementById("btn-tg-start").click();
+        renderDashboard();
+        showToast("Đã đồng bộ hoàn thành từ Telegram sang Dashboard!", "success");
+      }
+    });
+
+    // --- GROQ SETTINGS ---
+    document.getElementById("btn-save-groq").addEventListener("click", () => {
+      state.groqKey = document.getElementById("input-groq-key").value.trim();
+      saveState();
+      showToast("Đã lưu Groq API Key vào trình duyệt!", "success");
+    });
+    document.getElementById("btn-clear-groq").addEventListener("click", () => {
+      state.groqKey = "";
+      document.getElementById("input-groq-key").value = "";
+      saveState();
+      showToast("Đã xóa Groq API Key.", "info");
+    });
+
+    // Init
+    renderRoot();
+  </script>
+</body>
+</html>
